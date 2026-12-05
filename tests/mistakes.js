@@ -1,0 +1,36 @@
+/* Realistic student mistakes: verify_lab.js applies each to the proper code and checks that it loses points. */
+const swapJs = (from, to) => f => ({ ...f, js: f.js.replace(from, to) });
+const swapCss = (from, to) => f => ({ ...f, css: f.css.replace(from, to) });
+const MISTAKES = {
+  1: [['brackets: serveLatte() runs at once', swapJs('setTimeout(serveLatte, 3000);', 'setTimeout(serveLatte(), 3000);')],
+      ['seconds instead of milliseconds', swapJs('setTimeout(serveLatte, 3000);', 'setTimeout(serveLatte, 3);')],
+      ['button never turned back on', swapJs('  orderButton.disabled = false;\n', '')]],
+  2: [['timer never cleared at 0', swapJs('    clearInterval(timerId);\n    messageText.textContent = "Shot done! Enjoy.";', '    messageText.textContent = "Shot done! Enjoy.";')],
+      ['timer id not kept', swapJs('timerId = setInterval(tick, 1000);', 'setInterval(tick, 1000);')],
+      ['timeLeft not reset', swapJs('  timeLeft = 25;\n  timeText', '  timeText')]],
+  3: [['no bounce on the left', swapJs('x < 0 || x > track.clientWidth - beanSize', 'x > track.clientWidth - beanSize')],
+      ['right end ignores the bean size', swapJs('x > track.clientWidth - beanSize', 'x > track.clientWidth')],
+      ['no running guard in startMoving', swapJs('  if (!running) {\n    running = true;\n    requestAnimationFrame(gameLoop);\n  }', '  running = true;\n  requestAnimationFrame(gameLoop);')],
+      ['no px unit', swapJs('bean.style.left = x + "px";', 'bean.style.left = x;')]],
+  4: [['animation name does not match the keyframes', swapCss('.pop {\n  animation: pop 0.4s', '.pop {\n  animation: popping 0.4s')],
+      ['no forwards: the bean comes back', swapCss('animation: pop 0.4s ease-out forwards;', 'animation: pop 0.4s ease-out;')],
+      ['ring plays once', swapCss('animation: ring 0.5s ease-in-out 3;', 'animation: ring 0.5s ease-in-out;')]],
+  5: [['no + 1: max never comes up', swapJs('Math.floor(Math.random() * (max - min + 1)) + min', 'Math.floor(Math.random() * (max - min)) + min')],
+      ['Math.round instead of Math.floor', swapJs('Math.floor(Math.random() * (max - min + 1)) + min', 'Math.round(Math.random() * (max - min)) + min')],
+      ['bean can leave the field', swapJs('randomNumber(0, field.clientWidth - beanSize)', 'randomNumber(0, field.clientWidth)')]],
+  6: [['this forgotten in the constructor', swapJs('    this.drink = drink;\n', '    drink = drink;\n')],
+      ['price without this', swapJs('if (this.size === "small")', 'if (size === "small")')],
+      ['price without toFixed', swapJs('($${this.price().toFixed(2)})', '($${this.price()})')]],
+  7: [['only x bounces', swapJs('    if (this.y < 0 || this.y > field.clientHeight - beanSize) {\n      this.speedY = -this.speedY;\n    }\n', '')],
+      ['only the first bean moves', swapJs('    for (const bean of beans) {\n      bean.move();\n    }', '    beans[0].move();')],
+      ['move() forgets to render', swapJs('      this.speedY = -this.speedY;\n    }\n    this.render();', '      this.speedY = -this.speedY;\n    }')]],
+  8: [['super.pop() not called', swapJs('    const points = super.pop();\n    messageText.textContent = "Golden bean! +5";\n    return points;', '    messageText.textContent = "Golden bean! +5";\n    return this.points;')],
+      ['message before super.pop()', swapJs('    const points = super.pop();\n    messageText.textContent = "Burnt bean! -3";', '    messageText.textContent = "Burnt bean! -3";\n    const points = super.pop();')],
+      ['third bean left plain', swapJs('  new BurntBean(300, 40),', '  new Bean(300, 40),')]],
+  9: [['no Number(): visits become 41', swapJs('let visits = Number(localStorage.getItem("visits"));', 'let visits = localStorage.getItem("visits");')],
+      ['clear() instead of removeItem', swapJs('  localStorage.removeItem("visits");\n  localStorage.removeItem("favourite");', '  localStorage.clear();')],
+      ['favourite not shown on load', swapJs('// 5. show the saved favourite when the page opens\nshowFavourite();', '// 5. show the saved favourite when the page opens')]],
+  10: [['no running check', swapJs('  if (running) {\n    score = score + 1;\n    scoreText.textContent = score;\n    placeBean();\n  }', '  score = score + 1;\n  scoreText.textContent = score;\n  placeBean();')],
+       ['clock never cleared', swapJs('  running = false;\n  clearInterval(timerId);', '  running = false;')],
+       ['best always overwritten', swapJs('  if (score > best) {', '  if (true) {')]]
+};
